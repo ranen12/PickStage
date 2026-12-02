@@ -1,6 +1,7 @@
-import { Body, Controller, HttpCode, Post } from '@nestjs/common';
+import { Body, Controller, HttpCode, Param, Post } from '@nestjs/common';
 import { ReservationsService } from './reservations.service';
 import { SearchReservationsDto } from './dto/search-reservation.dto';
+import { CancelReservationDto } from './dto/cancel-reservation.dto';
 
 @Controller('reservations')
 export class ReservationsController {
@@ -16,6 +17,20 @@ export class ReservationsController {
       dto.customerName,
       dto.customerPhone,
       dto.page
+    );
+  }
+
+  //POST /reservation/{예약번호}/cancel
+  @Post(':reservationNo/cancel')// post로 받는 이유는 취소할때도 민감한 정보(이름, 전화번호)를 body로 받기 위해서이다.
+  @HttpCode(200) //취소 성공시 200으로 응답
+  cancel(
+    @Param('reservationNo') reservationNo: string,
+    @Body() dto: CancelReservationDto,
+  ) {
+    return this.reservationsService.cancel(
+      reservationNo,
+      dto.customerName,
+      dto.customerPhone
     );
   }
 }
