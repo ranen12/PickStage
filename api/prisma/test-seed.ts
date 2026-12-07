@@ -41,7 +41,7 @@ async function main() {
   await prisma.scheduleSeat.createMany({
     data: seats.map((seat) => ({
       scheduleId: schedule.id, // 모두 같은 회차
-      seatId: seat.id,         // 각각의 기본 좌석
+      seatId: seat.id, // 각각의 기본 좌석
       seatStatus: 'AVAILABLE',
     })),
   });
@@ -55,4 +55,3 @@ main()
   .finally(async () => {
     await prisma.$disconnect();
   });
-
