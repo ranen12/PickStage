@@ -13,8 +13,21 @@ type Props = {
   onToggle: (seat: ScheduleSeatItem) => void;
 };
 
-// 이 번호 다음에 통로를 둔다 (와이어프레임: 3번과 4번 사이)
-const AISLE_AFTER = 3;
+// 통로 위치 정하기
+// 한 줄을 [왼쪽 블록 | 가운데 블록 | 오른쪽 블록] 세 덩어리로 나눈다 (실제 공연장에서 흔한 배치)
+// 양쪽 블록은 한 줄의 약 28%로 같은 크기로 맞춘다
+//   10석 → 3 | 4 | 3  (와이어프레임의 "3번과 4번 사이" 통로와 같다)
+//   14석 → 4 | 6 | 4
+//   25석 → 7 | 11 | 7 (지금 공연장: 8줄 × 25석)
+// 좌석이 8석 이하로 적으면 통로를 두지 않는다
+// 반환값: "이 번호 다음에 통로" 번호 목록
+const SIDE_BLOCK_RATIO = 0.28;
+
+export function getAisleAfter(seatsPerRow: number): number[] {
+  if (seatsPerRow <= 8) return [];
+  const side = Math.round(seatsPerRow * SIDE_BLOCK_RATIO);
+  return [side, seatsPerRow - side];
+}
 
 export default function SeatGrid({ seats, selectedIds, now, onToggle }: Props) {
   // 줄(rowName)별로 묶는다: { A: [...], B: [...] }
@@ -29,17 +42,18 @@ export default function SeatGrid({ seats, selectedIds, now, onToggle }: Props) {
   // 가장 큰 좌석 번호만큼 칸을 만든다 (빈 번호는 빈칸으로 두어 줄을 맞춘다)
   const maxNumber = Math.max(0, ...seats.map((item) => item.seat.seatNumber));
   const numbers = Array.from({ length: maxNumber }, (_, i) => i + 1);
+  const aisleAfter = getAisleAfter(maxNumber);
 
   return (
     <div className="overflow-x-auto">
-      <div className="mx-auto flex w-max flex-col gap-2">
+      <div className="mx-auto flex w-max flex-col gap-1.5">
         {rowNames.map((rowName) => (
-          <div key={rowName} className="flex items-center gap-2">
+          <div key={rowName} className="flex items-center gap-1.5">
             <span className="w-6 text-center text-sm font-medium text-gray-500">{rowName}</span>
             {numbers.map((num) => {
               const item = rows.get(rowName)?.get(num);
               return (
-                <div key={num} className={cn('flex', num === AISLE_AFTER && 'mr-6')}>
+                <div key={num} className={cn('flex', aisleAfter.includes(num) && 'mr-6')}>
                   {item ? (
                     <SeatButton
                       item={item}
@@ -57,12 +71,12 @@ export default function SeatGrid({ seats, selectedIds, now, onToggle }: Props) {
         ))}
 
         {/* 열 아래 좌석 번호 */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <span className="w-6" />
           {numbers.map((num) => (
             <span
               key={num}
-              className={cn('w-10 text-center text-xs text-gray-400', num === AISLE_AFTER && 'mr-6')}
+              className={cn('w-10 text-center text-xs text-gray-400', aisleAfter.includes(num) && 'mr-6')}
             >
               {num}
             </span>
