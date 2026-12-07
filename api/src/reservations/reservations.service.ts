@@ -32,7 +32,7 @@ export class ReservationsService {
               schedule: { 
                 select: { 
                     startAt: true, //상영시작
-                    stage: { select: { title: true, posterUrl: true}},
+                    stage: { select: { title: true, posterUrl: true, category: true}}, //category: 화면에 공연 종류(연극 등) 표시용
                 },
               },
               scheduleSeats: { //이 예약이 현재 점유 중인 좌석
@@ -54,6 +54,7 @@ export class ReservationsService {
       const items = rows.map((row) =>({
         reservationNo: row.reservationNo,
         title: row.schedule.stage.title,
+        category: row.schedule.stage.category, //공연 종류 (MUSICAL, PLAY 등)
         posterUrl: row.schedule.stage.posterUrl,
         startAt: row.schedule.startAt, //취소된 예약은 좌석 연결이 끊겨 빈 배열이 된다.
         seatCodes: row.scheduleSeats.map((s) => s.seat.seatCode),
