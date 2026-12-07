@@ -72,7 +72,7 @@ export class ScheduleSeatsService {
           row.holdExpiresAt > now; //HOLD 상태이면서 만료시각이 아직 미래
 
           //HOLD 인데 만료되었다면 빈 좌석으로 보여준다(DB엔 HOLD 상태이나 시간을 보고 판단)
-          const status = row.seatStatus === "HOLD" && isActiveHold ? 'AVAILABLE' : row.seatStatus;
+          const status = row.seatStatus === "HOLD" && !isActiveHold ? 'AVAILABLE' : row.seatStatus;
 
           //내가 잡은 좌석인가 확인
           const isMine =

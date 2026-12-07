@@ -1,9 +1,6 @@
 //예매 취소에 관련된 dto
 
-import { IsNotEmpty } from "class-validator/types/decorator/common/IsNotEmpty";
-import { Matches } from "class-validator/types/decorator/string/Matches";
-import { MaxLength } from "class-validator/types/decorator/string/MaxLength";
-import { IsString } from "class-validator/types/decorator/typechecker/IsString";
+import { IsNotEmpty, IsString, Matches, MaxLength } from "class-validator";
 
 export class CancelReservationDto {
     @IsString()

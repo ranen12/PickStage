@@ -1,12 +1,6 @@
 //이름과 전화번호로 예매를 조회한다.
 
-import { IsNotEmpty } from "class-validator/types/decorator/common/IsNotEmpty";
-import { IsOptional } from "class-validator/types/decorator/common/IsOptional";
-import { Min } from "class-validator/types/decorator/number/Min";
-import { Matches } from "class-validator/types/decorator/string/Matches";
-import { MaxLength } from "class-validator/types/decorator/string/MaxLength";
-import { IsInt } from "class-validator/types/decorator/typechecker/IsInt";
-import { IsString } from "class-validator/types/decorator/typechecker/IsString";
+import { IsInt, IsNotEmpty, IsOptional, IsString, Matches, MaxLength, Min } from "class-validator";
 
 export class SearchReservationsDto {
     @IsString()
