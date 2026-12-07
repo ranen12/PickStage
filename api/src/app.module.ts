@@ -6,6 +6,7 @@ import { ConfigModule } from '@nestjs/config';
 import { CloudinaryModule } from './cloudinary/cloudinary.module';
 import { ScheduleSeatsModule } from './schedule-seats/schedule-seats.module';
 import { GuestController } from './guest/guest.controller';
+import { ReservationsModule } from './reservations/reservations.module';
 import { StageModule } from './stage/stage.module';
 import { ScheduleModule } from './schedule/schedule.module';
 
@@ -17,6 +18,7 @@ import { ScheduleModule } from './schedule/schedule.module';
     PrismaModule,
     CloudinaryModule,
     ScheduleSeatsModule,
+    ReservationsModule,
     StageModule,
     ScheduleModule,
   ],
