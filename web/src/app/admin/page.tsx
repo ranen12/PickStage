@@ -5,7 +5,7 @@ import { apiFetch } from '@/lib/api';
 import { formatDateToDot } from '@/lib/formatDate';
 import { StageListResponse } from '@/types/api/apiStage';
 
-import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import {
@@ -19,6 +19,12 @@ import {
 } from '@/components/ui/pagination';
 
 type ScheduleStatusType = 'all' | 'registered' | 'missing';
+
+const SCHEDULE_STATUS_FILTERS: { value: ScheduleStatusType; label: string }[] = [
+  { value: 'all', label: '전체' },
+  { value: 'registered', label: '스케줄 등록 완료' },
+  { value: 'missing', label: '스케줄 등록 필요' },
+];
 
 type Props = {
   searchParams: Promise<{
@@ -112,6 +118,14 @@ export default async function AdminList({ searchParams }: Props) {
         : 'border border-input bg-background hover:bg-accent hover:text-accent-foreground',
     ].join(' ');
 
+  const statusLinkClass = (active: boolean) =>
+    [
+      'inline-flex h-7 items-center justify-center rounded-md px-3 text-sm font-medium transition-colors',
+      active
+        ? 'bg-background text-foreground shadow-sm'
+        : 'text-muted-foreground hover:text-foreground',
+    ].join(' ');
+
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 py-8">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -147,15 +161,24 @@ export default async function AdminList({ searchParams }: Props) {
           </Link>
         </div>
 
-        <div>
-          <Link href={makeUrl({ scheduleStatus: 'all' })}>전체</Link>
-          <Link href={makeUrl({ scheduleStatus: 'registered' })}>
-            스케줄 등록됨
-          </Link>
-          <Link href={makeUrl({ scheduleStatus: 'missing' })}>
-            스케줄 미등록
-          </Link>
-        </div>
+        <nav
+          aria-label="스케줄 등록 상태 필터"
+          className="inline-flex items-center gap-1 rounded-lg bg-muted p-1"
+        >
+          {SCHEDULE_STATUS_FILTERS.map((filter) => {
+            const active = scheduleStatus === filter.value;
+            return (
+              <Link
+                key={filter.value}
+                href={makeUrl({ scheduleStatus: filter.value })}
+                aria-current={active ? 'page' : undefined}
+                className={statusLinkClass(active)}
+              >
+                {filter.label}
+              </Link>
+            );
+          })}
+        </nav>
       </div>
 
       <Separator />
@@ -188,7 +211,12 @@ export default async function AdminList({ searchParams }: Props) {
                 </CardContent>
               </Link>
 
-              {stage._count.schedules === 0 && (
+              {/* 회차 수정 기능은 없으므로, 등록 버튼은 회차가 없는 공연에만 보여준다. */}
+              {stage._count.schedules > 0 ? (
+                <div className="px-4 pb-4">
+                  <Badge variant="secondary">스케줄 등록 완료</Badge>
+                </div>
+              ) : (
                 <div className="px-4 pb-4">
                   <Link
                     href={`/admin/schedules/${stage.id}`}

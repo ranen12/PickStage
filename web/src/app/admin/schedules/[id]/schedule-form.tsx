@@ -67,6 +67,12 @@ const CAL_HEADERS = ['일', '월', '화', '수', '목', '금', '토'];
 
 const EMPTY_TIMES: DayTimes = ['', ''];
 
+// items를 넘겨야 SelectValue에 value(CLOSED/CUSTOM) 대신 한글 라벨이 표시된다.
+const KIND_OPTIONS: { value: ExceptionKind; label: string }[] = [
+  { value: 'CLOSED', label: '공연 없음(휴관)' },
+  { value: 'CUSTOM', label: '별도 시간' },
+];
+
 const INITIAL_BASIC: BaseSchedule = {
   월: null,
   화: null,
@@ -154,6 +160,28 @@ function checkDay(
     error: findOverlap(result.times, registered, runningTime),
   };
 }
+
+// 공연장은 한국에 있으므로, 회차 시각은 브라우저 시간대와 상관없이 한국 시간(KST)으로 다룬다.
+// sv-SE 형식은 'yyyy-MM-dd HH:mm'으로 나온다.
+const KST_FORMAT = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'Asia/Seoul',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+// ISO 시각 → KST 기준 { date: 'yyyy-MM-dd', time: 'HH:mm' }
+function toKstParts(iso: string) {
+  const [date, time] = KST_FORMAT.format(new Date(iso)).split(' ');
+  return { date, time };
+}
+
+// KST 날짜('yyyy-MM-dd') + 시각('HH:mm') → Date
+const fromKst = (date: string, time: string) =>
+  new Date(`${date}T${time}:00+09:00`);
 
 // JS getDay()는 일=0 → 월=0 기준으로 변환
 const toMonFirst = (d: Date) => (d.getDay() + 6) % 7;
@@ -280,13 +308,12 @@ export default function ScheduleForm({ stage }: { stage: ScheduleResponse }) {
     setFormOpen(false);
   }
 
-  // 이미 등록된 회차(API 응답)를 날짜별로 묶기. 시간은 브라우저 시간대(KST) 기준
+  // 이미 등록된 회차(API 응답)를 날짜별로 묶기. 날짜와 시각은 KST 기준
   const registeredMap = useMemo(() => {
     const map = new Map<string, string[]>();
     for (const s of stage.schedules) {
-      const start = parseISO(s.startAt);
-      const key = format(start, 'yyyy-MM-dd');
-      map.set(key, [...(map.get(key) ?? []), format(start, 'HH:mm')]);
+      const { date, time } = toKstParts(s.startAt);
+      map.set(date, [...(map.get(date) ?? []), time]);
     }
     for (const times of map.values()) times.sort();
     return map;
@@ -350,11 +377,9 @@ export default function ScheduleForm({ stage }: { stage: ScheduleResponse }) {
 
     for (const [key, info] of dayMap) {
       if (info.kind !== 'show') continue;
-      const [y, m, d] = key.split('-').map(Number);
 
       for (const time of info.times) {
-        const [hh, mm] = time.split(':').map(Number);
-        const start = new Date(y, m - 1, d, hh, mm); // 브라우저(KST) 시각
+        const start = fromKst(key, time); // KST 시각
         if (existing.has(start.getTime())) continue;
 
         result.push({
@@ -377,14 +402,13 @@ export default function ScheduleForm({ stage }: { stage: ScheduleResponse }) {
         body,
       });
       toast.success(`${newSchedules.length}개 회차를 등록했습니다.`);
-      setBasic(INITIAL_BASIC);
-      setExceptions([]);
-      router.refresh();
+      // 등록이 끝나면 공연 상세페이지로 이동한다.
+      // 이동하는 동안 중복 제출을 막기 위해 submitting은 그대로 둔다.
+      router.push(`/stages/${stage.stageId}`);
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : '일정 등록에 실패했습니다.',
       );
-    } finally {
       setSubmitting(false);
     }
   }
@@ -394,10 +418,11 @@ export default function ScheduleForm({ stage }: { stage: ScheduleResponse }) {
     return {
       totalDays: all.length,
       showDays: all.filter((d) => d.kind === 'show').length,
-      totalShows: all.reduce((sum, d) => sum + d.times.length, 0),
+      // 이미 등록된 같은 시각 회차는 빼고, 실제로 새로 등록될 회차 수만 센다.
+      totalShows: newSchedules.length,
       errors: all.filter((d) => d.kind === 'error').length,
     };
-  }, [dayMap]);
+  }, [dayMap, newSchedules]);
 
   const currentMonth = months[monthIdx];
   const calendarDays = eachDayOfInterval({
@@ -513,6 +538,7 @@ export default function ScheduleForm({ stage }: { stage: ScheduleResponse }) {
                   <label className="text-sm font-medium">유형</label>
                   <Select
                     value={kind}
+                    items={KIND_OPTIONS}
                     onValueChange={(v) => {
                       if (v === 'CLOSED' || v === 'CUSTOM') setKind(v);
                     }}
@@ -522,8 +548,11 @@ export default function ScheduleForm({ stage }: { stage: ScheduleResponse }) {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectGroup>
-                        <SelectItem value="CLOSED">공연 없음(휴관)</SelectItem>
-                        <SelectItem value="CUSTOM">별도 시간</SelectItem>
+                        {KIND_OPTIONS.map((option) => (
+                          <SelectItem key={option.value} value={option.value}>
+                            {option.label}
+                          </SelectItem>
+                        ))}
                       </SelectGroup>
                     </SelectContent>
                   </Select>
@@ -783,7 +812,7 @@ export default function ScheduleForm({ stage }: { stage: ScheduleResponse }) {
           {/* 요약 */}
           <p className="text-center text-sm font-medium">
             총 {summary.totalDays}일 | 공연일 {summary.showDays}일 | 총{' '}
-            {summary.totalShows}회 | 예외 {exceptions.length}건 | 오류{' '}
+            {summary.totalShows}회(신규) | 예외 {exceptions.length}건 | 오류{' '}
             {summary.errors}건
           </p>
 

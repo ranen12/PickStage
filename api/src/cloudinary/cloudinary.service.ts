@@ -21,13 +21,6 @@ export class CloudinaryService {
     });
   }
 
-  uploadImage(filePath: string, folder = 'pickstage') {
-    return cloudinary.uploader.upload(filePath, {
-      folder,
-      resource_type: 'image',
-    });
-  }
-
   uploadBuffer(buffer: Buffer, folder = 'pickstage') {
     return new Promise<{ secure_url: string; public_id: string }>(
       (resolve, reject) => {

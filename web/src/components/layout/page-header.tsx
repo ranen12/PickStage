@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { Fragment } from 'react';
 import {
   Breadcrumb,
-  BreadcrumbEllipsis,
   BreadcrumbItem,
   BreadcrumbLink,
   BreadcrumbList,
@@ -24,7 +23,7 @@ export default function PageHeader({ title, items }: PageHeaderProps) {
       <Breadcrumb>
         <BreadcrumbList>
           <BreadcrumbItem>
-            <BreadcrumbLink render={<a href="#">Home</a>} />
+            <BreadcrumbLink render={<Link href="/">Home</Link>} />
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           {items &&

@@ -4,18 +4,20 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { v2 as cloudinary } from 'cloudinary';
 import 'multer';
 import { logger } from 'src/config/logger';
 import { parseStageDate } from 'src/config/formatDate';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { CloudinaryService } from 'src/cloudinary/cloudinary.service';
 import { CreateStageDto } from './dto/create-stage.dto';
-import { UpdateStageDto } from './dto/update-stage.dto';
 import { PageRequestDto } from './dto/page-request.dto';
 
 @Injectable()
 export class StageService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly cloudinaryService: CloudinaryService,
+  ) {}
 
   /**
    * 공연 등록
@@ -30,14 +32,22 @@ export class StageService {
       throw new BadRequestException('대표 이미지를 선택해 주세요');
     }
 
+    // 업로드 전에 입력값을 먼저 검증해서, 실패할 요청으로 이미지가 올라가지 않게 한다.
+    const startDate = parseStageDate(dto.startDate);
+    const endDate = parseStageDate(dto.endDate);
+
+    if (endDate < startDate) {
+      throw new BadRequestException('종료일은 시작일보다 빠를 수 없습니다.');
+    }
+
     const posterUrl = await this.uploadImage(file);
 
     const stage = await this.prisma.stage.create({
       data: {
         title: dto.title,
         category: dto.category,
-        startDate: parseStageDate(dto.startDate),
-        endDate: parseStageDate(dto.endDate),
+        startDate,
+        endDate,
         price: Number(dto.price),
         runningTime: Number(dto.runningTime),
         rating: dto.rating,
@@ -118,39 +128,30 @@ export class StageService {
     return result;
   }
 
-  update(id: number, updateStageDto: UpdateStageDto) {
-    return `This action updates a #${id} stage`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} stage`;
-  }
-
   /**
    * 이미지파일 업로드
    * @param file
    */
   async uploadImage(file: Express.Multer.File) {
-    logger.info(`stageService findOne started.`);
-    logger.info(`fileName: ${file.originalname}`);
-
     if (!file) {
       throw new BadRequestException('업로드할 파일이 없습니다.');
     }
 
-    if (!process.env.CLOUDINARY_URL) {
-      throw new BadRequestException('CLOUDINARY_URL이 설정되지 않았습니다.');
-    }
-
-    const result = await cloudinary.uploader.upload(
-      `data:${file.mimetype};base64,${file.buffer.toString('base64')}`,
-      {
-        folder: 'stages',
-        resource_type: 'image',
-      },
+    logger.info(
+      `stageService uploadImage started. fileName: ${file.originalname}`,
     );
 
-    logger.info(`stageService findOne ended.`);
+    if (!file.mimetype.startsWith('image/')) {
+      throw new BadRequestException('이미지 파일만 업로드할 수 있어요.');
+    }
+
+    // Cloudinary 설정은 CloudinaryService가 생성될 때 한 번 한다.
+    const result = await this.cloudinaryService.uploadBuffer(
+      file.buffer,
+      'stages',
+    );
+
+    logger.info(`stageService uploadImage ended.`);
     return result.secure_url;
   }
 }
