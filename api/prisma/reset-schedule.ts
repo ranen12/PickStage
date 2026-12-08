@@ -1,4 +1,4 @@
-//회차를 초기화하는 임시 파일입니다. 해당 파일에 SCHEDULE_ID를 직접 수정하여 npx tsx prisma/reset-schedule.ts 
+//회차를 초기화하는 임시 파일입니다. 해당 파일에 SCHEDULE_ID를 직접 수정하여 npx tsx prisma/reset-schedule.ts
 //하면 실행됩니다.
 import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';

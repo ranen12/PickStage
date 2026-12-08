@@ -8,8 +8,9 @@ export const logger = winston.createLogger({
   format: combine(
     timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
     errors({ stack: true }),
-    printf(({ timestamp, level, message, stack }) =>
-      `${timestamp} [${level}]: ${stack ?? message}`,
+    printf(
+      ({ timestamp, level, message, stack }) =>
+        `${String(timestamp)} [${level}]: ${String(stack ?? message)}`,
     ),
   ),
   transports: [
