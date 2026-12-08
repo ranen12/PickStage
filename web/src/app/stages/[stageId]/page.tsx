@@ -50,13 +50,16 @@ export default async function Stages({ params }: Props) {
         </div>
         <div className="flex flex-col gap-4 md:flex-row">
           <div className="md:w-1/3">
-            <Image
-              src={stage.posterUrl || DEFAULT_IMAGE}
-              alt={`${stage.title} 포스터`}
-              width={600}
-              height={300}
-              className="w-full h-full object-cover"
-            />
+            {/* 목록 카드와 같은 3:4 포스터 비율 */}
+            <div className="relative aspect-[3/4] w-full overflow-hidden rounded-md bg-muted">
+              <Image
+                src={stage.posterUrl || DEFAULT_IMAGE}
+                alt={`${stage.title} 포스터`}
+                fill
+                sizes="(max-width: 768px) 100vw, 33vw"
+                className="object-cover"
+              />
+            </div>
           </div>
           <div className="flex flex-col gap-4 md:w-2/3">
             <dl className="grid grid-cols-[100px_1fr] gap-4">
