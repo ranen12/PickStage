@@ -377,14 +377,13 @@ export default function ScheduleForm({ stage }: { stage: ScheduleResponse }) {
         body,
       });
       toast.success(`${newSchedules.length}개 회차를 등록했습니다.`);
-      setBasic(INITIAL_BASIC);
-      setExceptions([]);
-      router.refresh();
+      // 등록이 끝나면 공연 상세페이지로 이동한다.
+      // 이동하는 동안 중복 제출을 막기 위해 submitting은 그대로 둔다.
+      router.push(`/stages/${stage.stageId}`);
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : '일정 등록에 실패했습니다.',
       );
-    } finally {
       setSubmitting(false);
     }
   }
