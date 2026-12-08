@@ -5,7 +5,7 @@ import { apiFetch } from '@/lib/api';
 import { formatDateToDot } from '@/lib/formatDate';
 import { StageListResponse } from '@/types/api/apiStage';
 
-import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import {
@@ -211,7 +211,12 @@ export default async function AdminList({ searchParams }: Props) {
                 </CardContent>
               </Link>
 
-              {stage._count.schedules === 0 && (
+              {/* 회차 수정 기능은 없으므로, 등록 버튼은 회차가 없는 공연에만 보여준다. */}
+              {stage._count.schedules > 0 ? (
+                <div className="px-4 pb-4">
+                  <Badge variant="secondary">스케줄 등록 완료</Badge>
+                </div>
+              ) : (
                 <div className="px-4 pb-4">
                   <Link
                     href={`/admin/schedules/${stage.id}`}
