@@ -1,4 +1,39 @@
 
+// API 에러: 서버가 보낸 메시지와 HTTP 상태 코드를 함께 담는다.
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
+
+// Nest 에러 응답({ message: string | string[] })에서 사용자에게 보여줄 문구만 꺼낸다.
+async function readErrorMessage(response: Response): Promise<string> {
+  const fallback = `요청을 처리하지 못했습니다. (${response.status})`;
+  const text = await response.text();
+
+  if (!text) return fallback;
+
+  try {
+    const data = JSON.parse(text) as { message?: unknown };
+
+    if (Array.isArray(data.message)) {
+      const joined = data.message.map(String).join(', ');
+      return joined || fallback;
+    }
+    if (typeof data.message === 'string' && data.message) {
+      return data.message;
+    }
+    return fallback;
+  } catch {
+    // JSON이 아니면 본문 그대로 보여준다.
+    return text;
+  }
+}
+
 type ApiOptions = {
   path: string;
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -53,8 +88,7 @@ export async function apiFetch<T>({
   });
 
   if(!response.ok){
-    const message = await response.text();
-    throw new Error(message || `API 요청 실패 ${response.status}`)
+    throw new ApiError(await readErrorMessage(response), response.status);
   }
 
   if(response.status === 204){

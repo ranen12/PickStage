@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { Toaster } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 
 import Header from "@/components/layout/header";
@@ -37,7 +38,7 @@ export default function RootLayout({ children }: {
 }) {
   return (
     <html
-      lang="en"
+      lang="ko"
       className={cn(
         "h-full",
         "antialiased",
@@ -55,6 +56,7 @@ export default function RootLayout({ children }: {
           </main>
         </TooltipProvider>
         <Footer />
+        <Toaster position="top-center" />
       </body>
     </html>
   );

@@ -1,6 +1,7 @@
 import Image from 'next/image';
+import { notFound } from 'next/navigation';
 
-import { apiFetch } from '@/lib/api';
+import { ApiError, apiFetch } from '@/lib/api';
 import { getCategory, getViewGrade } from '@/types/enums';
 import { StageOneResponse } from '@/types/api/apiStage';
 import { formatDateToDot } from '@/lib/formatDate';
@@ -18,9 +19,22 @@ const DEFAULT_IMAGE = 'https://placehold.co/400x600/png';
 export default async function Stages({ params }: Props) {
   const { stageId } = await params;
 
-  const stage = await apiFetch<StageOneResponse>({
-    path: `/stage/${stageId}`,
-  })
+  let stage: StageOneResponse;
+
+  try {
+    stage = await apiFetch<StageOneResponse>({
+      path: `/stage/${stageId}`,
+    });
+  } catch (error) {
+    // 없는 공연(404)이나 숫자가 아닌 id(400)는 404 페이지로 보낸다.
+    if (
+      error instanceof ApiError &&
+      (error.status === 404 || error.status === 400)
+    ) {
+      notFound();
+    }
+    throw error;
+  }
 
 
   return (
@@ -58,7 +72,7 @@ export default async function Stages({ params }: Props) {
               <p className="text-sm text-gray-500 pb-2">
                 공연 소개
               </p>
-              <p className="text-sm text-gray-900">
+              <p className="whitespace-pre-line text-sm text-gray-900">
                 {stage.description}
               </p>
             </div>

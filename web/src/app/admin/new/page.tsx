@@ -8,8 +8,6 @@ import { apiFetch } from '@/lib/api';
 
 import { CreateStage } from '@/types/api/apiStage';
 import {
-  getCategory,
-  getViewGrade,
   StageCategory,
   StageCategoryKey,
   ViewGrade,
@@ -44,6 +42,16 @@ import {
 import { ChevronDownIcon } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import PageHeader from '@/components/layout/page-header';
+
+// Select의 value는 enum 키, 화면에는 items의 한글 라벨이 표시된다.
+const CATEGORY_ITEMS = Object.entries(StageCategory).map(([value, label]) => ({
+  value,
+  label,
+}));
+const VIEW_GRADE_ITEMS = Object.entries(ViewGrade).map(([value, label]) => ({
+  value,
+  label,
+}));
 
 export default function NewStages() {
   const router = useRouter();
@@ -135,7 +143,8 @@ export default function NewStages() {
                       카테고리<span className="text-destructive">*</span>
                     </FieldLabel>
                     <Select
-                      value={getCategory(category)}
+                      value={category}
+                      items={CATEGORY_ITEMS}
                       onValueChange={(value) => {
                         if (value && value in StageCategory) {
                           setCategory(value as StageCategoryKey);
@@ -270,7 +279,8 @@ export default function NewStages() {
                     <Field>
                       <FieldLabel htmlFor="rating">등급</FieldLabel>
                       <Select
-                        value={getViewGrade(rating)}
+                        value={rating}
+                        items={VIEW_GRADE_ITEMS}
                         onValueChange={(value) => {
                           if (value && value in ViewGrade) {
                             setRating(value as ViewGradeKey);
@@ -293,7 +303,7 @@ export default function NewStages() {
                     </Field>
                   </div>
                   <Field>
-                    <FieldLabel htmlFor="image">대표이미지</FieldLabel>
+                    <FieldLabel htmlFor="poster">대표이미지</FieldLabel>
                     <Input
                       name="poster"
                       id="poster"

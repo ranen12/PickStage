@@ -67,6 +67,12 @@ const CAL_HEADERS = ['일', '월', '화', '수', '목', '금', '토'];
 
 const EMPTY_TIMES: DayTimes = ['', ''];
 
+// items를 넘겨야 SelectValue에 value(CLOSED/CUSTOM) 대신 한글 라벨이 표시된다.
+const KIND_OPTIONS: { value: ExceptionKind; label: string }[] = [
+  { value: 'CLOSED', label: '공연 없음(휴관)' },
+  { value: 'CUSTOM', label: '별도 시간' },
+];
+
 const INITIAL_BASIC: BaseSchedule = {
   월: null,
   화: null,
@@ -512,6 +518,7 @@ export default function ScheduleForm({ stage }: { stage: ScheduleResponse }) {
                   <label className="text-sm font-medium">유형</label>
                   <Select
                     value={kind}
+                    items={KIND_OPTIONS}
                     onValueChange={(v) => {
                       if (v === 'CLOSED' || v === 'CUSTOM') setKind(v);
                     }}
@@ -521,8 +528,11 @@ export default function ScheduleForm({ stage }: { stage: ScheduleResponse }) {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectGroup>
-                        <SelectItem value="CLOSED">공연 없음(휴관)</SelectItem>
-                        <SelectItem value="CUSTOM">별도 시간</SelectItem>
+                        {KIND_OPTIONS.map((option) => (
+                          <SelectItem key={option.value} value={option.value}>
+                            {option.label}
+                          </SelectItem>
+                        ))}
                       </SelectGroup>
                     </SelectContent>
                   </Select>
